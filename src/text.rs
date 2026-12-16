@@ -2,6 +2,7 @@ use crate::{
     Element, ExpandElement, ImplProperties, Link, Point, Properties, StyleTarget, Transform,
 };
 use std::fmt::Display;
+use std::fmt::Write;
 
 #[derive(Default)]
 pub struct Text {
@@ -58,7 +59,7 @@ impl Element for Text {
         let mut expr = String::new();
         expr += "<text";
         if let Some(pos) = self.pos {
-            expr += format!(r#" x="{}" y="{}""#, pos.x, pos.y).as_str();
+            write!(&mut expr, r#" x="{}" y="{}""#, pos.x, pos.y).unwrap();
         }
         self.properties.to_raw_svg(&mut expr, StyleTarget::All);
         self.font_properties.to_raw_svg(&mut expr);
@@ -197,28 +198,28 @@ impl Display for DominantBaseline {
 impl FontProperties {
     fn to_raw_svg<'a>(&self, expr: &'a mut String) -> &'a mut String {
         if let Some(font_family) = &self.font_family {
-            *expr += format!(r#" font-family="{}""#, font_family).as_str();
+            write!(*expr, r#" font-family="{}""#, font_family).unwrap();
         }
         if let Some(font_size) = &self.font_size {
-            *expr += format!(r#" font-size="{}""#, font_size).as_str();
+            write!(*expr, r#" font-size="{}""#, font_size).unwrap();
         }
         if let Some(font_weight) = &self.font_weight {
-            *expr += format!(r#" font-weight="{}""#, font_weight).as_str();
+            write!(*expr, r#" font-weight="{}""#, font_weight).unwrap();
         }
         if let Some(font_style) = &self.font_style {
-            *expr += format!(r#" font-style="{}""#, font_style).as_str();
+            write!(*expr, r#" font-style="{}""#, font_style).unwrap();
         }
         if let Some(text_decoration) = &self.text_decoration {
-            *expr += format!(r#" text-decoration="{}""#, text_decoration).as_str();
+            write!(*expr, r#" text-decoration="{}""#, text_decoration).unwrap();
         }
         if let Some(letter_spacing) = &self.letter_spacing {
-            *expr += format!(r#" letter-spacing="{}""#, letter_spacing).as_str();
+            write!(*expr, r#" letter-spacing="{}""#, letter_spacing).unwrap();
         }
         if let Some(text_anchor) = &self.text_anchor {
-            *expr += format!(r#" text-anchor="{}""#, text_anchor).as_str();
+            write!(*expr, r#" text-anchor="{}""#, text_anchor).unwrap();
         }
         if let Some(dominant_baseline) = &self.dominant_baseline {
-            *expr += format!(r#" dominant-baseline="{}""#, dominant_baseline).as_str();
+            write!(*expr, r#" dominant-baseline="{}""#, dominant_baseline).unwrap();
         }
 
         expr

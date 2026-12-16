@@ -30,19 +30,19 @@ impl Element for Rect {
     fn expand(&mut self) -> ExpandElement {
         let mut expr = r#"<rect"#.to_string();
         if let Some(pos) = self.pos {
-            expr += format!(r#" x="{}" y="{}""#, pos.x, pos.y).as_str();
+            write!(&mut expr, r#" x="{}" y="{}""#, pos.x, pos.y).unwrap();
         }
         if let Some(rx) = self.rx {
-            expr += format!(r#" rx="{}""#, rx).as_str();
+            write!(&mut expr, r#" rx="{}""#, rx).unwrap();
         }
         if let Some(ry) = self.ry {
-            expr += format!(r#" ry="{}""#, ry).as_str();
+            write!(&mut expr, r#" ry="{}""#, ry).unwrap();
         }
         if let Some(width) = self.width {
-            expr += format!(r#" width="{}""#, width).as_str();
+            write!(&mut expr, r#" width="{}""#, width).unwrap();
         }
         if let Some(height) = self.height {
-            expr += format!(r#" height="{}""#, height).as_str();
+            write!(&mut expr, r#" height="{}""#, height).unwrap();
         }
         self.properties.to_raw_svg(&mut expr, StyleTarget::All);
         expr += r#" />"#;

@@ -90,6 +90,7 @@
 //! }
 //! ```
 
+use std::fmt::Write;
 #[macro_use]
 pub mod macros;
 pub mod group;
@@ -126,25 +127,26 @@ impl Svg {
         let mut out = String::new();
         out += "<svg";
         if let Some(viewbox) = self.viewbox {
-            out += format!(
+            write!(
+                &mut out,
                 r#" viewBox="{} {} {} {}""#,
                 viewbox.0.x, viewbox.0.y, viewbox.1.x, viewbox.1.y
             )
-            .as_str();
+            .unwrap();
         } else {
             tracing::debug!("No viewbox set, using default")
         }
         if let Some(width) = self.width {
-            out += format!(r#" width="{}""#, width).as_str();
+            write!(&mut out, r#" width="{}""#, width).unwrap();
         } else {
             tracing::debug!("No width set, using default")
         }
         if let Some(height) = self.height {
-            out += format!(r#" height="{}""#, height).as_str();
+            write!(&mut out, r#" height="{}""#, height).unwrap();
         } else {
             tracing::debug!("No height set, using default")
         }
-        out += concat!(r#" xmlns="http://www.w3.org/2000/svg">"#, "\n");
+        writeln!(&mut out, r#" xmlns="http://www.w3.org/2000/svg">"#).unwrap();
         if self.get_clip() {
             tracing::warn!("Using the Root SVG as a clip is not supported, skipping...");
             tracing::info!("Consider using a Group instead (Group::default().id(...).clip())");
@@ -157,7 +159,7 @@ impl Svg {
         self.properties
             .to_raw_svg(&mut properties, StyleTarget::All);
         if !properties.is_empty() {
-            out += format!("<g {}>", properties).as_str();
+            write!(&mut out, "<g {}>", properties).unwrap();
         }
         for element in &mut self.elements {
             let has_clip = element.get_clip();
@@ -165,7 +167,7 @@ impl Svg {
             let mut lines = Vec::new();
             unroll_into(element, &mut lines, has_clip);
             for line in lines {
-                out += (line + "\n").as_str();
+                writeln!(&mut out, "{}", line).unwrap();
             }
         }
         if !properties.is_empty() {
@@ -319,15 +321,15 @@ impl Properties {
         if !self.clip
             && let Some(id) = &self.id
         {
-            *expr += format!(r#" id="{}""#, id).as_str();
+            write!(*expr, r#" id="{}""#, id).unwrap();
         }
         if let Some(clip_path) = &self.clip_path {
-            *expr += format!(r#" clip-path="url(#{})""#, clip_path).as_str();
+            write!(*expr, r#" clip-path="url(#{})""#, clip_path).unwrap();
         }
         if !self.transforms.is_empty() {
             *expr += r#" transform=""#;
             for t in &self.transforms {
-                *expr += format!(r#"{} "#, t).as_str();
+                write!(*expr, r#"{} "#, t).unwrap();
             }
             *expr += r#"""#;
         }
@@ -337,7 +339,7 @@ impl Properties {
                     "Property fill cannot be used by the following element, skipping..."
                 );
             } else {
-                *expr += format!(r#" fill="{}""#, fill).as_str();
+                write!(*expr, r#" fill="{}""#, fill).unwrap();
             }
         }
 
@@ -347,7 +349,7 @@ impl Properties {
                     "Property stroke cannot be used by the following element, skipping..."
                 );
             } else {
-                *expr += format!(r#" stroke="{}""#, stroke).as_str();
+                write!(*expr, r#" stroke="{}""#, stroke).unwrap();
             }
         }
 
@@ -357,12 +359,12 @@ impl Properties {
                     "Property stroke-width cannot be used by the following element, skipping..."
                 );
             } else {
-                *expr += format!(r#" stroke-width="{}""#, stroke_width).as_str();
+                write!(*expr, r#" stroke-width="{}""#, stroke_width).unwrap();
             }
         }
 
         if let Some(opacity) = self.style.opacity {
-            *expr += format!(r#" opacity="{}""#, opacity).as_str();
+            write!(*expr, r#" opacity="{}""#, opacity).unwrap();
         }
 
         if !self.style.stroke_dasharray.is_empty() {
@@ -371,7 +373,8 @@ impl Properties {
                     "Property stroke-dasharray cannot be used by the following element, skipping..."
                 );
             } else {
-                *expr += format!(
+                write!(
+                    *expr,
                     r#" stroke-dasharray="{}""#,
                     self.style
                         .stroke_dasharray
@@ -380,7 +383,7 @@ impl Properties {
                         .collect::<Vec<_>>()
                         .join(", ")
                 )
-                .as_str();
+                .unwrap();
             }
         }
 
@@ -390,7 +393,7 @@ impl Properties {
                     "Property stroke-linecap cannot be used by the following element, skipping..."
                 );
             } else {
-                *expr += format!(r#" stroke-linecap="{}""#, stroke_linecap).as_str();
+                write!(*expr, r#" stroke-linecap="{}""#, stroke_linecap).unwrap();
             }
         }
 
@@ -400,7 +403,7 @@ impl Properties {
                     "Property stroke-linejoin cannot be used by the following element, skipping..."
                 );
             } else {
-                *expr += format!(r#" stroke-linejoin="{}""#, stroke_linejoin).as_str();
+                write!(*expr, r#" stroke-linejoin="{}""#, stroke_linejoin).unwrap();
             }
         }
 
@@ -410,7 +413,7 @@ impl Properties {
                     "Property fill-opacity cannot be used by the following element, skipping..."
                 );
             } else {
-                *expr += format!(r#" fill-opacity="{}""#, fill_opacity).as_str();
+                write!(*expr, r#" fill-opacity="{}""#, fill_opacity).unwrap();
             }
         }
 
@@ -420,7 +423,7 @@ impl Properties {
                     "Property stroke-opacity cannot be used by the following element, skipping..."
                 );
             } else {
-                *expr += format!(r#" stroke-opacity="{}""#, stroke_opacity).as_str();
+                write!(*expr, r#" stroke-opacity="{}""#, stroke_opacity).unwrap();
             }
         }
     }

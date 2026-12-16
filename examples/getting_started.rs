@@ -21,11 +21,7 @@ fn main() -> std::io::Result<()> {
 
     let mut svg = Svg::default().size(300.0, 200.0);
 
-    svg.push(
-        Rect::default()
-            .size(300.0, 200.0)
-            .fill(Color::RED),
-    );
+    svg.push(Rect::default().size(300.0, 200.0).fill(Color::RED));
     svg.push(
         Circle::default()
             .at(150.0, 100.0)

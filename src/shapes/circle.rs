@@ -1,6 +1,7 @@
 use crate::{
     Element, ExpandElement, ImplProperties, Link, Point, Properties, StyleTarget, Transform,
 };
+use std::fmt::Write;
 
 #[derive(Clone, Default)]
 pub struct Circle {
@@ -24,10 +25,10 @@ impl Element for Circle {
     fn expand(&mut self) -> ExpandElement {
         let mut expr = r#"<circle"#.to_string();
         if let Some(pos) = self.center {
-            expr += format!(r#" cx="{}" cy="{}""#, pos.x, pos.y).as_str();
+            write!(&mut expr, r#" cx="{}" cy="{}""#, pos.x, pos.y).unwrap();
         }
         if let Some(r) = self.radius {
-            expr += format!(r#" r="{}""#, r).as_str();
+            write!(&mut expr, r#" r="{}""#, r).unwrap();
         }
         self.properties.to_raw_svg(&mut expr, StyleTarget::Ellipse);
         expr += r#" />"#;

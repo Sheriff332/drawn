@@ -1,6 +1,7 @@
 use crate::{
     Element, ExpandElement, ImplProperties, Link, Point, Properties, StyleTarget, Transform,
 };
+use std::fmt::Write;
 
 #[derive(Clone, Default)]
 pub struct Line {
@@ -24,10 +25,10 @@ impl Element for Line {
     fn expand(&mut self) -> ExpandElement {
         let mut expr = r#"<line"#.to_string();
         if let Some(pos) = self.start {
-            expr += format!(r#" x1="{}" y1="{}""#, pos.x, pos.y).as_str();
+            write!(&mut expr, r#" x1="{}" y1="{}""#, pos.x, pos.y).unwrap();
         }
         if let Some(pos) = self.end {
-            expr += format!(r#" x2="{}" y2="{}""#, pos.x, pos.y).as_str();
+            write!(&mut expr, r#" x2="{}" y2="{}""#, pos.x, pos.y).unwrap();
         }
         self.properties.to_raw_svg(&mut expr, StyleTarget::Line);
         expr += r#" />"#;

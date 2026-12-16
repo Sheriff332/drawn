@@ -3,6 +3,7 @@ use crate::{
 };
 use base64::Engine;
 use base64::prelude::BASE64_STANDARD;
+use std::fmt::Write;
 use std::fs;
 use std::path::Path;
 
@@ -44,16 +45,16 @@ impl Element for Image {
         if !self.href.is_empty()
             && let Ok(img) = img_to_b64(&self.href)
         {
-            expr += format!(r#" href="{}""#, img).as_str();
+            write!(&mut expr, " href=\"{}\"", img).unwrap();
         }
         if let Some(pos) = self.pos {
-            expr += format!(r#" x="{}" y="{}""#, pos.x, pos.y).as_str();
+            write!(&mut expr, r#" x="{}" y="{}""#, pos.x, pos.y).unwrap();
         }
         if let Some(width) = self.width {
-            expr += format!(r#" width="{}""#, width).as_str();
+            write!(&mut expr, r#" width="{}""#, width).unwrap();
         }
         if let Some(height) = self.height {
-            expr += format!(r#" height="{}""#, height).as_str();
+            write!(&mut expr, r#" height="{}""#, height).unwrap();
         }
         self.properties.to_raw_svg(&mut expr, StyleTarget::Image);
         expr += r#" />"#;
